@@ -14,6 +14,12 @@ pagination.pagerSize = 5
   # ["orange", "blue", "red", "green", "pink", "paper"]
   themeColor = "red"
 
+  # graffiti font for the site title: "brick" or "amsterdam" (layouts/partials/extended_head.html)
+  logoFont = "amsterdam"
+  # draw the title once on load, from layouts/partials/logo-art/<logoFont>.html
+  # (made by tools/build-logo-svg.py; falls back to plain text if that file is missing)
+  logoAnimate = true
+
   # if you set this to 0, only submenu trigger will be visible
   showMenuItems = 2
 
