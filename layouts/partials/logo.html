@@ -1,0 +1,18 @@
+{{- /*
+  Overrides the theme's logo. With params.logoAnimate = true and generated art for
+  params.logoFont in layouts/partials/logo-art/ (tools/build-logo-svg.py), the title is
+  an SVG that draws itself once on load. Otherwise it is plain text, as in the theme.
+*/ -}}
+{{- $logo := $.Site.Params.Logo -}}
+{{- $text := $logo.logoText | default "re-Terminal" -}}
+{{- $art := printf "logo-art/%s.html" (site.Params.logoFont | default "brick" | lower) -}}
+{{- $animate := and site.Params.logoAnimate (templates.Exists (printf "partials/%s" $art)) -}}
+<a href="{{ with $logo.LogoHomeLink }}{{ . }}{{ else }}{{ $.Site.BaseURL }}{{ end }}">
+  <div class="logo{{ if $animate }} logo--art{{ end }}">
+    {{- if $animate -}}
+      <span class="logo__sr">{{ $text }}</span>{{ partial $art . }}
+    {{- else -}}
+      {{ $text }}
+    {{- end -}}
+  </div>
+</a>

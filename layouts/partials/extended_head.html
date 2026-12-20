@@ -1,0 +1,89 @@
+{{- /*
+  Graffiti display font for the site title under the ASCII banner only.
+  Self-hosted from static/fonts/ so visitors don't need it installed.
+
+  Pick one in hugo.toml:  [params] logoFont = "brick" | "amsterdam"   (default "brick")
+    brick      Brick, Sesohq (commercial, check the web licence)
+    amsterdam  Amsterdam Graffiti, Jesse Kuiper 2006 ("Free for personal use")
+
+  Each font gets its own vertical metric overrides and padding so the word fills the
+  red logo bar (~35px tall, the theme's original height) and is centred in it.
+  The bounds quoted below are the ink of "hardclear", measured with fontTools.
+*/ -}}
+{{- $font := site.Params.logoFont | default "brick" | lower -}}
+{{- $fonts := dict
+  "brick"     (dict "family" "Brick"              "file" "fonts/Brick.otf"     "type" "font/otf" "format" "opentype")
+  "amsterdam" (dict "family" "Amsterdam Graffiti" "file" "fonts/Amsterdam.ttf" "type" "font/ttf" "format" "truetype")
+-}}
+{{- $f := index $fonts $font -}}
+{{- if not $f }}{{ errorf "extended_head: unknown params.logoFont %q (use brick or amsterdam)" $font }}{{ end -}}
+{{- $url := $f.file | relURL -}}
+{{- $animate := and site.Params.logoAnimate (templates.Exists (printf "partials/logo-art/%s.html" $font)) -}}
+{{- if not $animate }}{{/* the SVG title carries its own shapes; no need to fetch the font early */}}
+<link rel="preload" href="{{ $url }}" as="font" type="{{ $f.type }}" crossorigin>
+{{- end }}
+<style>
+  @font-face {
+    font-family: "{{ $f.family }}";
+    src: url("{{ $url }}") format("{{ $f.format }}");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+{{- if eq $font "brick" }}
+    /* Brick ships two sets of vertical metrics (hhea 750/100, win 715/214) and
+       Windows browsers pick the win set, which sits the text ~3px higher in the
+       logo bar. Pin the hhea values so every browser lays it out the same. */
+    ascent-override: 75%;
+    descent-override: 10%;
+{{- else if eq $font "amsterdam" }}
+    /* Amsterdam's ink sits on the baseline and tops out at 0.4805em (984/2048 units),
+       while its stock metrics reserve 0.9em above and 0.2em below. Shrink the
+       content area to exactly the ink so equal padding centres the word. */
+    ascent-override: 48.05%;
+    descent-override: 0%;
+{{- end }}
+    line-gap-override: 0%;
+  }
+
+  .header__logo .logo {
+    font-family: "{{ $f.family }}", "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+    font-weight: normal;
+    letter-spacing: 0;
+    /* same hue as the bar, darker: the theme accent (#ff6266 for "red") mixed with black */
+    color: color-mix(in srgb, var(--accent), black 55%);
+{{- if eq $font "brick" }}
+    /* Ink spans -0.072em..0.653em but the line box is -0.1em..0.75em, so line-height
+       .75 hugs the letters (they overflow the line box slightly, into the padding).
+       Uneven padding centres the ink. "h" and "r" have negative side bearings
+       (~1.4px / 1px at this size), so 2px side padding leaves <1px of red at each end. */
+    font-size: 2.3rem;
+    line-height: 0.75;
+    padding: 2px 2px 5px;
+{{- else if eq $font "amsterdam" }}
+    /* 56px font: ink 0.4805em = 27px + 4px top/bottom = 35px bar. line-height equals
+       the overridden content area, so the ink fills the line box exactly.
+       "h" pokes 3.3px past its left edge (lsb -120 units), "r" ends flush on the
+       right, hence 4px left / 1px right: ~1px of red at each end. */
+    font-size: 3.5rem;
+    line-height: 0.4805;
+    padding: 4px 1px 4px 4px;
+{{- end }}
+  }
+
+  /* animated SVG title (params.logoAnimate): the SVG box is exactly the ink, so the
+     padding is the red margin. Height = the text version's ink height, 3.5rem x 0.4805. */
+  .header__logo .logo--art {
+    padding: 4px 1px;
+    line-height: 0;
+  }
+  .header__logo .logo--art .logo-art {
+    height: calc(3.5rem * 0.4805);
+  }
+  .logo__sr {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>
